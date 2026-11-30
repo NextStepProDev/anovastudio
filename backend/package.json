@@ -27,14 +27,14 @@
     "source-map-js": "^1.2.2"
   },
   "dependencies": {
-    "@strapi/plugin-cloud": "5.63.0",
-    "@strapi/plugin-users-permissions": "5.63.0",
-    "@strapi/strapi": "5.63.0",
+    "@strapi/plugin-cloud": "5.64.0",
+    "@strapi/plugin-users-permissions": "5.64.0",
+    "@strapi/strapi": "5.64.0",
     "pg": "8.23.1",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
     "react-router-dom": "^6.30.6",
-    "styled-components": "^6.6.0"
+    "styled-components": "^6.7.0"
   },
   "devDependencies": {
     "@types/node": "^26",
