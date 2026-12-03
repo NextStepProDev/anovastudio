@@ -26,6 +26,11 @@
 
 # -E, so the ERR trap fires inside functions too.
 set -Eeuo pipefail
+# The dumps are every client's record and lie here unencrypted until rclone encrypts them on the
+# way out. Created under cron's default umask (022) they were readable by every account on the box.
+# Owner-only from the first byte; the chmod after mkdir below covers the directories, which also
+# shuts out the archive the alpine container writes with its own umask.
+umask 077
 
 DATE=$(date +%Y-%m-%d)
 DB_DIR="/backups/db"
@@ -103,6 +108,7 @@ trap 'fail "unexpected error at line ${LINENO} (code $?)"' ERR
 trap 'fail "killed by a signal (e.g. the cron time limit) — the last step is on the line above"' TERM INT
 
 mkdir -p "$DB_DIR" "$FILES_DIR" "$(dirname "$FILES_STATE")"
+chmod 700 /backups "$DB_DIR" "$FILES_DIR"
 log "=== Backup start ==="
 
 [ "$FILES_REFRESH_DAYS" -lt "$REMOTE_RETENTION_DAYS" ] \
