@@ -1,0 +1,24 @@
+name: Backup script
+
+# The backup script ships to the server with every deploy and runs there as root every night;
+# nothing else in CI looks at it. This checks the one property a later edit could quietly lose:
+# the dumps stay readable by root alone.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - deploy/anova-backup.sh
+      - .github/scripts/backup-permissions.mjs
+      - .github/workflows/backup-script.yml
+
+permissions:
+  contents: read
+
+jobs:
+  permissions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Backups are owner-only
+        run: node .github/scripts/backup-permissions.mjs
