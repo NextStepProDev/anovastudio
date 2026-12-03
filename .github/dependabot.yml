@@ -123,7 +123,7 @@ updates:
   # (nginx sat on 1.27 when 1.31 was out).
   #
   # The Postgres major block must be in BOTH entries. Both compose files mount a persistent
-  # volume at /var/lib/postgresql/data, and Postgres refuses to start when the data
+  # volume (at /var/lib/postgresql since 18), and Postgres refuses to start when the data
   # directory was created by another major ("database files are incompatible with
   # server"). A major bump is a data migration — dump with the old version, drop the
   # volume, load into the new one — so merging the PR alone ends with a database that does
