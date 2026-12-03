@@ -185,14 +185,14 @@ Na laptopie z Dockerem, na zrzucie pobranym z Dysku (`rclone` z hasłami z mened
 albo `scp anova:/backups/db/…`):
 
 ```bash
-docker run -d --name restore-test -e POSTGRES_PASSWORD=test -e POSTGRES_USER=anovastudio -e POSTGRES_DB=anovastudio postgres:17-alpine
+docker run -d --name restore-test -e POSTGRES_PASSWORD=test -e POSTGRES_USER=anovastudio -e POSTGRES_DB=anovastudio postgres:18-alpine
 sleep 5
 gunzip -c 2026-10-08.sql.gz | docker exec -i restore-test psql -v ON_ERROR_STOP=1 -U anovastudio -d anovastudio
 docker exec restore-test psql -U anovastudio -d anovastudio -c "SELECT count(*) FROM staffs;"
 docker rm -f restore-test
 ```
 
-> ⚠️ **Wersja obrazu musi zgadzać się z produkcją** (dziś `17-alpine`). Przy zmianie
+> ⚠️ **Wersja obrazu musi zgadzać się z produkcją** (dziś `18-alpine`). Przy zmianie
 > majora Postgresa popraw tę linijkę razem z `docker-compose.prod.yml`.
 
 ---

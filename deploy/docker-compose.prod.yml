@@ -6,13 +6,13 @@ services:
   # limit (32 MB) and nobody fixed it after the bump to 64 — and it is one of the few
   # numbers decisions here are made by.
   postgres:
-    # The 16 -> 17 migration was done on 07.09.2026 by dump and restore, not by swapping
-    # the image: Postgres refuses to start when the data directory was created by another
-    # major. That is why 17 gets ITS OWN volume (_v17). The old 16 volume was the way back
-    # during the grace period and was removed on 06.10.2026 — there is no way back to 16
-    # any more. For the next major repeat this scheme: a new volume alongside, delete the
-    # old one only after the grace period.
-    image: postgres:17-alpine
+    # A major upgrade is a dump and restore, never an image swap: Postgres refuses to start
+    # when the data directory was created by another major. So each major gets ITS OWN
+    # volume (_v18; 16 -> 17 on 07.09.2026, 17 -> 18 on 03.12.2026). Merging an image bump
+    # and running Deploy is NOT the procedure: the new major would start on an empty volume
+    # and Strapi would build a fresh, empty schema on it. Stop Strapi, dump, start the new
+    # postgres, restore, compare row counts, then start Strapi — and only then Deploy.
+    image: postgres:18-alpine
     container_name: anovastudio-postgres-prod
     mem_limit: 192m
     command:
@@ -34,7 +34,10 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - anovastudio_postgres_data_prod_v17:/var/lib/postgresql/data
+      # /var/lib/postgresql, not .../data: postgres:18+ images keep data in a subdirectory
+      # named after the major (/var/lib/postgresql/18/docker). A volume at the old path makes
+      # the container refuse to start ("unused mount/volume").
+      - anovastudio_postgres_data_prod_v18:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
       interval: 30s
@@ -161,6 +164,6 @@ services:
         max-file: "3"
 
 volumes:
-  anovastudio_postgres_data_prod_v17:
+  anovastudio_postgres_data_prod_v18:
   anovastudio_uploads_prod:
   anovastudio_image_cache_prod:
