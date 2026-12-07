@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process'
 
 const ACCEPTED = {
   // zod 3: memory exhaustion when validating oversized constrained collections.
-  // Strapi's own zod 4 is patched through `overrides` (zod@4.4.3 → 4.6.7); zod 3 is
+  // Strapi's own zod 4 is already patched (Strapi 5.65 pins 4.6.7); zod 3 is
   // left only under koa-body 6 and koa-session 7, and both use it solely to validate
   // their OWN options, once, at startup (`KoaBodyMiddlewareOptionsSchema.parse(options)`,
   // `SessionOptions.parse(options)`) — never request data. The fix exists only in zod 4,
