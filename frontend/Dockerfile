@@ -16,6 +16,11 @@ ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 # Let the image optimizer fetch from Strapi over the private compose network
 ENV NEXT_IMAGE_ALLOW_INTERNAL=1
 RUN npm run build
+# Pages with `revalidate` were just rendered WITHOUT Strapi ("Prezentacja zespołu
+# jest w przygotowaniu"). Left in the image, they are what the first visitor after
+# every deploy sees. Removing them makes Next render each one on its first
+# request — the reasons are in the script.
+RUN node scripts/drop-build-time-pages.mjs .next/standalone
 
 FROM node:26-alpine AS runner
 WORKDIR /app
