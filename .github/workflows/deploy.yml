@@ -225,42 +225,59 @@ jobs:
         # Requires the SITE_URL and STRAPI_URL repository variables (set once the
         # domain exists); skipped until then.
         if: vars.SITE_URL != ''
-        run: |
-          # Each value is a space-separated list of acceptable status codes.
-          # /api/gallery is a Strapi single type: with no published entry it
-          # returns 404 (not 200 like an empty collection), which is valid until
-          # the client adds gallery content — so accept both.
-          declare -A CHECKS=(
-            ["${{ vars.SITE_URL }}/"]=200
-            ["${{ vars.SITE_URL }}/oferta"]=200
-            ["${{ vars.SITE_URL }}/zespol"]=200
-            ["${{ vars.SITE_URL }}/galeria"]=200
-            ["${{ vars.SITE_URL }}/wspolpraca"]=200
-            ["${{ vars.SITE_URL }}/kontakt"]=200
-            ["${{ vars.SITE_URL }}/polityka-prywatnosci"]=200
-            ["${{ vars.STRAPI_URL }}/api/staffs"]=200
-            ["${{ vars.STRAPI_URL }}/api/gallery"]="200 404"
-          )
-          FAILED=0
-          for url in "${!CHECKS[@]}"; do
-            WANT="${CHECKS[$url]}"
-            CODE="000"
-            for attempt in 1 2 3; do
-              CODE=$(curl -sS -m 15 -o /dev/null -w "%{http_code}" "$url" || echo "000")
-              case " $WANT " in *" $CODE "*) break;; esac
-              echo "  ${url} -> HTTP ${CODE} (attempt ${attempt}/3), retrying in 5s..."
-              sleep 5
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            # Ask nginx on THIS machine under the site's own host name (`--resolve`), not the public address.
+            # Cloudflare's Bot Fight Mode answers 403 to a curl from a CI runner, and that verdict says nothing
+            # about whether the release is healthy. `-k`: the request goes to 127.0.0.1, so the certificate
+            # cannot match; the connection never leaves the machine.
+            curl() {
+              local arg host=""
+              for arg in "$@"; do
+                case "$arg" in https://*) host="${arg#https://}"; host="${host%%/*}" ;; esac
+              done
+              command curl -k ${host:+--resolve "${host}:443:127.0.0.1"} "$@"
+            }
+
+            # Each value is a space-separated list of acceptable status codes.
+            # /api/gallery is a Strapi single type: with no published entry it
+            # returns 404 (not 200 like an empty collection), which is valid until
+            # the client adds gallery content — so accept both.
+            declare -A CHECKS=(
+              ["${{ vars.SITE_URL }}/"]=200
+              ["${{ vars.SITE_URL }}/oferta"]=200
+              ["${{ vars.SITE_URL }}/zespol"]=200
+              ["${{ vars.SITE_URL }}/galeria"]=200
+              ["${{ vars.SITE_URL }}/wspolpraca"]=200
+              ["${{ vars.SITE_URL }}/kontakt"]=200
+              ["${{ vars.SITE_URL }}/polityka-prywatnosci"]=200
+              ["${{ vars.STRAPI_URL }}/api/staffs"]=200
+              ["${{ vars.STRAPI_URL }}/api/gallery"]="200 404"
+            )
+            FAILED=0
+            for url in "${!CHECKS[@]}"; do
+              WANT="${CHECKS[$url]}"
+              CODE="000"
+              for attempt in 1 2 3; do
+                CODE=$(curl -sS -m 15 -o /dev/null -w "%{http_code}" "$url" || echo "000")
+                case " $WANT " in *" $CODE "*) break;; esac
+                echo "  ${url} -> HTTP ${CODE} (attempt ${attempt}/3), retrying in 5s..."
+                sleep 5
+              done
+              case " $WANT " in
+                *" $CODE "*)
+                  echo "OK   HTTP ${CODE}  ${url}" ;;
+                *)
+                  echo "FAIL HTTP ${CODE} (want ${WANT})  ${url}"
+                  FAILED=1 ;;
+              esac
             done
-            case " $WANT " in
-              *" $CODE "*)
-                echo "OK   HTTP ${CODE}  ${url}" ;;
-              *)
-                echo "FAIL HTTP ${CODE} (want ${WANT})  ${url}"
-                FAILED=1 ;;
-            esac
-          done
-          if [ "$FAILED" -ne 0 ]; then
-            echo "ERROR: one or more public endpoints failed — deploy is unhealthy."
-            exit 1
-          fi
-          echo "Smoke test passed."
+            if [ "$FAILED" -ne 0 ]; then
+              echo "ERROR: one or more public endpoints failed — deploy is unhealthy."
+              exit 1
+            fi
+            echo "Smoke test passed."
