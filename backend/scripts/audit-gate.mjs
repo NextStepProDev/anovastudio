@@ -27,6 +27,13 @@ const ACCEPTED = {
   // only in react-router 7, which the Strapi 5 admin does not support (it is built on v6).
   // Remove when `npm ls react-router` shows 7.18.3 or later.
   'GHSA-x8j4-g9rr-8j87': 'react-router 6 — admin panel in the browser only, never server-side',
+  // domutils 2: excessive CPU use on deeply nested documents and feeds. The only path is
+  // html-webpack-plugin → pretty-error → renderkid, which formats webpack's own error messages
+  // while the admin panel is built (checked 2026-12-22 with `npm ls domutils`) — it never sees a
+  // visitor's data. The fix exists only in domutils 4.1, a major renderkid does not accept.
+  // Remove when `npm ls domutils` shows no 2.x.
+  'GHSA-42h4-gpjh-8xhf': 'domutils 2 — formats webpack build errors only',
+  'GHSA-67qx-9g9r-35qr': 'domutils 2 — formats webpack build errors only',
 }
 
 const BLOCKING = new Set(['high', 'critical'])
