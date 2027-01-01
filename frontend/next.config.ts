@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
   // Do not announce what the site runs on — consistent with the removed `strapi::poweredBy`
   // on the backend.
   poweredByHeader: false,
+  // No upgrade reminders for AI tools: `next dev` writes them into AGENTS.md on every
+  // start. Holes in Next are caught by the `npm audit` gate and Dependabot.
+  experimental: { agentUpgrade: false },
   async headers() {
     return [
       {
