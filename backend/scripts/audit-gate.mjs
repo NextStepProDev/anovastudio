@@ -34,6 +34,14 @@ const ACCEPTED = {
   // Remove when `npm ls domutils` shows no 2.x.
   'GHSA-42h4-gpjh-8xhf': 'domutils 2 — formats webpack build errors only',
   'GHSA-67qx-9g9r-35qr': 'domutils 2 — formats webpack build errors only',
+  // html-minifier-terser: quadratic time on crafted HTML, and escaped template delimiters that
+  // come out decoded. It runs only in `strapi build`: html-webpack-plugin shrinks the admin panel's
+  // one index.html, which Strapi generates itself — nobody else's text is in it, and no template
+  // engine reads the result. `strapi start` does not load it (checked 2027-01-01). No fixed release
+  // exists (8.0.0, the newest, is affected). Remove when `npm ls html-minifier-terser` shows a
+  // version above the advisories' range.
+  'GHSA-8hjf-fpv2-qp3w': 'html-minifier-terser — shrinks the admin index.html at build time only',
+  'GHSA-fqqw-8w82-9whr': 'html-minifier-terser — shrinks the admin index.html at build time only',
 }
 
 const BLOCKING = new Set(['high', 'critical'])
